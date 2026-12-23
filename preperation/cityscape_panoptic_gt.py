@@ -29,6 +29,16 @@ out_folder = 'output/'
 out_file = 'cityscapes_panoptic_val.json'
 
 
+def _init_panoptic_worker(_file_list, _categories_dict, _output_folder):
+    # Pool workers started with spawn/forkserver (default on Windows, macOS,
+    # and Linux from Python 3.14) re-import this module, so module-level
+    # globals set inside panoptic_converter would otherwise be missing.
+    global file_list, categories_dict, output_folder
+    file_list = _file_list
+    categories_dict = _categories_dict
+    output_folder = _output_folder
+
+
 def process_image(working_idx):
     global file_list, categories_dic, output_folder
     f = file_list[working_idx]
@@ -123,7 +133,8 @@ def panoptic_converter(num_workers, original_format_folder, out_folder, out_file
 
     images = []
     annotations = []
-    pool = Pool(num_workers)
+    pool = Pool(num_workers, initializer=_init_panoptic_worker,
+                initargs=(file_list, categories_dict, out_folder))
     files = [x for x in range(len(file_list))]
     tqdm.write(
         "Processing {} annotation files for Panoptic Segmentation".format(len(files)))
