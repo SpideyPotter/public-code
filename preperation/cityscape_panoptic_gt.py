@@ -45,7 +45,9 @@ def process_image(working_idx):
     # print(f)
     images = []
     img = Image.open(f)
-    img = img.resize((1280, 720))
+    # Must use NEAREST: Pillow >= 7 defaults to BICUBIC, which interpolates
+    # between instance IDs and creates phantom segments in the panoptic GT.
+    img = img.resize((1280, 720), Image.NEAREST)
     original_format = np.array(img)
     # print("Processing file", f)
     file_name = os.path.basename(f)
