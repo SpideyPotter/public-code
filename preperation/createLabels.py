@@ -26,6 +26,14 @@ import shutil
 args = None
 
 
+def _init_worker(_args):
+    # Pool workers started with spawn/forkserver (default on Windows, macOS,
+    # and Linux from Python 3.14) re-import this module, so module-level
+    # `args` would otherwise be None. Set it explicitly per worker.
+    global args
+    args = _args
+
+
 def process_folder(fn):
     global args
 
@@ -139,7 +147,7 @@ def main(args):
     from multiprocessing import Pool
     import time
 
-    pool = Pool(args.num_workers)
+    pool = Pool(args.num_workers, initializer=_init_worker, initargs=(args,))
     # results = pool.map(process_pred_gt_pair, pairs)
     results = list(
         tqdm(pool.imap(process_folder, files), total=len(files)))
