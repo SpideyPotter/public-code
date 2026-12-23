@@ -48,10 +48,10 @@ def process_image(working_idx):
     img = img.resize((1280, 720))
     original_format = np.array(img)
     # print("Processing file", f)
-    file_name = f.split('/')[-1]
+    file_name = os.path.basename(f)
     image_id = file_name.rsplit('_', 2)[0]
     image_filename = '{}_{}_gtFine_panopticlevel3Ids.png'.format(
-        f.split('/')[-2], image_id)
+        os.path.basename(os.path.dirname(f)), image_id)
     # pdb.set_trace()
     # image entry, id for image is its filename without extension
     image = {"id": image_filename,
